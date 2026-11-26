@@ -1,3 +1,7 @@
+[![make.fun bounty](https://make.fun/badge/makefun-x-reposts-02.svg)](https://make.fun/bounty/makefun-x-reposts-02)
+[![rank](https://make.fun/badge/makefun-x-reposts-02/sibetzy07/makefun-x-reposts-02-rektc/rank.svg)](https://make.fun/bounty/makefun-x-reposts-02)
+[![reward](https://make.fun/badge/makefun-x-reposts-02/sibetzy07/makefun-x-reposts-02-rektc/reward.svg)](https://make.fun/bounty/makefun-x-reposts-02)
+
 # makefun-x-reposts-02
 
 Entry for the make.fun bounty "Get the most reposts and likes on make.fun's newest X posts" ($500, top 50).
@@ -10,7 +14,7 @@ The entry is the X posts themselves: posts of your own on X, all from one public
 2. Keep the posts up and public until the results are out (~13 Dec 2026).
 3. Copy each of your posts' URLs into `POSTS.json`, up to 15:
    `{"posts": ["https://x.com/astropowerss/status/<id>", "..."]}`
-   The file ships as `{"posts": []}` — a placeholder, to be filled with the real post URLs after posting. Do not invent URLs.
+   The file holds the 5 submitted posts — five real, verified post URLs, each quoting or directly replying to a different one of make.fun's newest posts. Do not invent URLs.
 
 Draft texts for the five pool posts verified at preparation time are in the preparation notes (not part of this repo).
 

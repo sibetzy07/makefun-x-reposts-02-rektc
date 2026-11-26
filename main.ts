@@ -14,7 +14,7 @@
 // Local run:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,19 @@ const STATUS_URL = /^https:\/\/(x\.com|twitter\.com)\/[^/\s]+\/status\/[0-9]+$/;
 function fail(message: string): never {
   console.error(`makefun-x-reposts-02: ${message}`);
   process.exit(1);
+}
+
+// Fail fast on an oversized file before parsing: POSTS.json must fit in
+// 16384 bytes (5–15 short URLs are a few hundred bytes; anything larger
+// is a wrong file, not an entry).
+let fileSize: number;
+try {
+  fileSize = statSync(POSTS_FILE).size;
+} catch (err) {
+  fail(`POSTS.json could not be read from ${POSTS_FILE}: ${(err as Error).message}`);
+}
+if (fileSize > 16384) {
+  fail(`POSTS.json is ${fileSize} bytes, but the limit is 16384 bytes`);
 }
 
 let raw: string;
@@ -50,6 +63,9 @@ if (typeof data !== 'object' || data === null || !Array.isArray((data as { posts
 }
 
 const posts = (data as { posts: unknown[] }).posts;
+if (posts.length === 0) {
+  fail('POSTS.json names 0 posts, but the bounty needs at least 1');
+}
 if (posts.length > 15) {
   fail(`POSTS.json names ${posts.length} posts, but the bounty allows at most 15`);
 }
@@ -57,6 +73,16 @@ for (const entry of posts) {
   if (typeof entry !== 'string' || !STATUS_URL.test(entry)) {
     fail(`POSTS.json holds an entry that is not a valid X status URL: ${JSON.stringify(entry)}`);
   }
+}
+// The same post must not be counted twice: compare the status id digits,
+// so x.com and twitter.com spellings of one post still collide.
+const seenIds = new Set<string>();
+for (const entry of posts as string[]) {
+  const id = entry.match(/\/status\/([0-9]+)$/)![1];
+  if (seenIds.has(id)) {
+    fail(`POSTS.json lists the same post twice: status ${id}`);
+  }
+  seenIds.add(id);
 }
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
